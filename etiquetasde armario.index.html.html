@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Etiqueta de Armário</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #e0e0e0;
+  padding: 20px;
+}
+
+.box {
+  background: #fff;
+  padding: 15px;
+  border-radius: 6px;
+  max-width: 420px;
+  margin: auto;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+}
+
+video {
+  width: 100%;
+  margin-top: 10px;
+  border: 2px solid #000;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px;
+  width: 100%;
+  background: #1b5e20;
+  color: #fff;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ===== ETIQUETA (IGUAL AO PDF) ===== */
+.etiqueta {
+  display: none;
+  width: 240px;
+  border: 2px solid #000;
+  padding: 25px 10px;
+  margin: 20px auto;
+  background: #fff;
+  text-align: center;
+}
+
+/* FOTO 3x4 */
+.etiqueta img {
+  width: 120px;
+  height: 160px;
+  object-fit: cover;
+  border: 1px solid #000;
+  display: block;
+  margin: 0 auto 35px auto;
+}
+
+.pelotao {
+  font-weight: bold;
+  font-size: 15px;
+  margin-bottom: 45px;
+}
+
+.rotulo {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.valor {
+  font-weight: bold;
+  font-size: 15px;
+  margin-bottom: 40px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .etiqueta, .etiqueta * {
+    visibility: visible;
+  }
+  .etiqueta {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <label>Pelotão</label>
+  <input id="pelotao" value="1º PELOTÃO">
+
+  <label>Número</label>
+  <input id="numero" placeholder="Ex: 55">
+
+  <label>Nome de Guerra</label>
+  <input id="nome" placeholder="Ex: YURY">
+
+  <video id="video" autoplay playsinline></video>
+
+  <button onclick="capturar()">📸 TIRAR SELFIE</button>
+
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <button onclick="gerar()">GERAR ETIQUETA</button>
+</div>
+
+<!-- ETIQUETA FINAL (MODELO PDF) -->
+<div class="etiqueta" id="etiqueta">
+  <img id="fotoFinal">
+
+  <div class="pelotao" id="pelotaoFinal"></div>
+
+  <div class="rotulo">Número</div>
+  <div class="valor" id="numeroFinal"></div>
+
+  <div class="rotulo">Nome de Guerra</div>
+  <div class="valor" id="nomeFinal"></div>
+</div>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+
+async function iniciarCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = stream;
+  } catch {
+    alert("Abra via LINK (HTTPS) e permita a câmera.");
+  }
+}
+iniciarCamera();
+
+function capturar() {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+}
+
+function gerar() {
+  document.getElementById("fotoFinal").src = canvas.toDataURL("image/jpeg");
+  document.getElementById("pelotaoFinal").innerText =
+    document.getElementById("pelotao").value.toUpperCase();
+  document.getElementById("numeroFinal").innerText =
+    document.getElementById("numero").value;
+  document.getElementById("nomeFinal").innerText =
+    document.getElementById("nome").value.toUpperCase();
+
+  document.getElementById("etiqueta").style.display = "block";
+  setTimeout(() => window.print(), 500);
+}
+</script>
+
+</body>
+</html>
